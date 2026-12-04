@@ -9,7 +9,7 @@ import {
   GridType,
 } from 'angular-gridster2';
 import { WidgetCardComponent } from './widgets/widget-card.component';
-import { WIDGET_DEFS, WidgetDef } from './widgets/registry';
+import { DEFAULT_LAYOUT, WIDGET_DEFS, WidgetDef } from './widgets/registry';
 
 const COLS = 12;
 
@@ -47,7 +47,7 @@ interface DashItem extends GridsterItem {
     .palette-item { display: inline-block; margin-left: 8px; padding: 4px 10px; background: #ddf4ff;
       border: 1px dashed #54aeff; border-radius: 6px; cursor: grab; }
     .scroll { overflow-x: auto; }
-    gridster { flex: none; width: 48rem; height: 40rem; background: #f6f8fa; }
+    gridster { flex: none; width: 48rem; height: 48rem; background: #f6f8fa; }
   `,
 })
 export class GridsterPageComponent {
@@ -56,11 +56,13 @@ export class GridsterPageComponent {
   dragged: WidgetDef | null = null;
   edit = signal(true);
 
-  items: DashItem[] = [
-    { x: 0, y: 0, cols: 2, rows: 2, def: WIDGET_DEFS[0] },
-    { x: 2, y: 0, cols: 3, rows: 4, def: WIDGET_DEFS[1] },
-    { x: 0, y: 4, cols: 6, rows: 2, def: WIDGET_DEFS[2] },
-  ];
+  items: DashItem[] = DEFAULT_LAYOUT.map(([i, x, y]) => ({
+    x,
+    y,
+    cols: WIDGET_DEFS[i].w,
+    rows: WIDGET_DEFS[i].h,
+    def: WIDGET_DEFS[i],
+  }));
 
   options: GridsterConfig = {
     gridType: GridType.Fixed,
@@ -71,10 +73,10 @@ export class GridsterPageComponent {
     outerMargin: false,
     minCols: COLS,
     maxCols: COLS,
-    minRows: 10,
+    minRows: 12,
     maxRows: 100,
     displayGrid: DisplayGrid.Always,
-    draggable: { enabled: true, dragHandleClass: 'drag-handle', ignoreContent: true },
+    draggable: { enabled: true, dragHandleClass: 'drag-handle', ignoreContent: true, ignoreContentClass: 'cta' },
     resizable: { enabled: true },
     pushItems: true,
     enableEmptyCellDrop: true,
